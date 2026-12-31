@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SolaStack outreach log</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231b365d'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div>
+        <p class="brand">SolaStack</p>
+        <h1>Outreach log</h1>
+        <p class="lede">Schools you have called, emailed, or heard back from. Add a row after each touch, and set the day you need to reach out again.</p>
+      </div>
+      <div class="masthead-actions no-print">
+        <button type="button" class="btn" id="print-btn">Print or save PDF</button>
+        <button type="button" class="btn btn-quiet" id="export-btn">Download backup</button>
+        <label class="btn btn-quiet file-btn">
+          Restore backup
+          <input type="file" id="import-input" accept="application/json,.json">
+        </label>
+      </div>
+    </header>
+
+    <section class="today-strip" aria-labelledby="today-heading">
+      <div>
+        <h2 id="today-heading">Reach out</h2>
+        <p id="today-copy" class="muted">Checking the calendar…</p>
+      </div>
+      <ul id="due-list" class="due-list"></ul>
+    </section>
+
+    <section class="toolbar no-print" aria-label="Find and filter schools">
+      <label class="search">
+        <span>Find a school</span>
+        <input type="search" id="search" placeholder="School, contact, city, or note" autocomplete="off">
+      </label>
+      <div class="filters" id="filters" role="group" aria-label="Show">
+        <button type="button" class="chip is-on" data-filter="all">All</button>
+        <button type="button" class="chip" data-filter="due">Due now</button>
+        <button type="button" class="chip" data-filter="follow">Wants follow-up</button>
+        <button type="button" class="chip" data-filter="demo">Wants a demo</button>
+        <button type="button" class="chip" data-filter="inbound">They reached out</button>
+        <button type="button" class="chip" data-filter="waiting">Waiting on them</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="add-btn">Add a school</button>
+    </section>
+
+    <p class="print-only print-meta" id="print-meta"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">School</th>
+            <th scope="col">What I did</th>
+            <th scope="col">Called</th>
+            <th scope="col">Emailed</th>
+            <th scope="col">They reached out</th>
+            <th scope="col">Follow-up</th>
+            <th scope="col">Demo</th>
+            <th scope="col">Reach out on</th>
+            <th scope="col" class="no-print"><span class="sr-only">Open</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty no-print" id="empty" hidden>No schools match this view. Add a school, or clear the search.</p>
+    </div>
+
+    <p class="footnote">This log stays in this browser. Download a backup before you switch computers. Use Print or save PDF when you want a snapshot to keep or share.</p>
+  </div>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form" method="dialog">
+      <header class="dialog-head">
+        <h2 id="editor-title">Add a school</h2>
+        <button type="button" class="icon-btn" id="close-editor" aria-label="Close">Close</button>
+      </header>
+
+      <div class="dialog-body">
+      <div class="dialog-grid">
+        <label>School name
+          <input name="school" required maxlength="120" autocomplete="organization">
+        </label>
+        <label>City
+          <input name="city" maxlength="80" autocomplete="address-level2">
+        </label>
+        <label>Contact
+          <input name="contact" maxlength="120" autocomplete="name">
+        </label>
+        <label>Role
+          <input name="role" maxlength="120">
+        </label>
+        <label>Phone
+          <input name="phone" maxlength="40" autocomplete="tel" inputmode="tel">
+        </label>
+        <label>Email
+          <input name="email" type="email" maxlength="120" autocomplete="email">
+        </label>
+      </div>
+
+      <fieldset>
+        <legend>Where this stands</legend>
+        <div class="checks">
+          <label><input type="checkbox" name="called"> I called them</label>
+          <label><input type="checkbox" name="emailed"> I emailed them</label>
+          <label><input type="checkbox" name="theyReachedOut"> They reached out to me</label>
+          <label><input type="checkbox" name="wantsFollowUp"> They want me to follow up</label>
+          <label><input type="checkbox" name="wantsDemo"> They want a demo</label>
+        </div>
+        <label class="date-field">Day I need to reach out
+          <input type="date" name="nextDate">
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="not_contacted">Not contacted yet</option>
+            <option value="reached_out">I reached out</option>
+            <option value="waiting">Waiting to hear back</option>
+            <option value="in_conversation">In conversation</option>
+            <option value="demo_set">Demo set</option>
+            <option value="not_interested">Not interested</option>
+            <option value="signed">Signed</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <label>What I have done
+        <textarea name="notes" rows="3" maxlength="2000" placeholder="Who you spoke with, what they said, and the next step."></textarea>
+      </label>
+
+      <section class="log-block" id="log-block" hidden>
+        <h3>Touch history</h3>
+        <ol id="touch-list" class="touch-list"></ol>
+        <div class="touch-add">
+          <label>Date
+            <input type="date" id="touch-date">
+          </label>
+          <label>What happened
+            <select id="touch-kind">
+              <option value="called">I called</option>
+              <option value="emailed">I emailed</option>
+              <option value="they_called">They called me</option>
+              <option value="they_emailed">They emailed me</option>
+              <option value="visit">I visited</option>
+              <option value="demo">Demo</option>
+              <option value="note">Note</option>
+            </select>
+          </label>
+          <label class="touch-note">Note
+            <input type="text" id="touch-note" maxlength="240" placeholder="Left a voicemail, asked for Tabitha…">
+          </label>
+          <button type="button" class="btn" id="add-touch">Add this touch</button>
+        </div>
+      </section>
+      </div>
+
+      <footer class="dialog-foot">
+        <button type="button" class="btn btn-danger" id="delete-btn" hidden>Remove school</button>
+        <div class="dialog-foot-right">
+          <button type="button" class="btn btn-quiet" id="cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" value="save">Save school</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
